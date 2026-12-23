@@ -6,17 +6,17 @@
   "fill": "#050e25",
   "layers": [
     {
-      "image": "nebula.png",
-      "position": [
-        0,
-        0
-      ]
-    },
-    {
       "image": "galaxy.png",
       "position": [
         0,
         19
+      ]
+    },
+    {
+      "image": "nebula.png",
+      "position": [
+        0,
+        0
       ]
     },
     {

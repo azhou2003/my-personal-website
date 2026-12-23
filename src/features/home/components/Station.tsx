@@ -12,12 +12,12 @@ import styles from './Station.module.css';
 type Content = ReturnType<typeof stationContent>;
 type Props = Content & { posts: Post[]; projects: Project[] };
 const two = (n: number) => String(n).padStart(2, '0');
-const chart = { github:[18,46], linkedin:[42,16], email:[69,48], steam:[94,15], goodreads:[120,44] };
+const chart = { github:[21,49], linkedin:[59,18], email:[116,40] };
 const destinations = Object.values(chart);
 const route = destinations.slice(1).map(([x,y],i)=>{
   const [fromX,fromY]=destinations[i];
   const dx=x-fromX, dy=y-fromY;
-  const inset=11/Math.hypot(dx,dy);
+  const inset=16/Math.hypot(dx,dy);
   return `M${fromX+dx*inset} ${fromY+dy*inset} L${x-dx*inset} ${y-dy*inset}`;
 }).join(' ');
 
@@ -41,7 +41,7 @@ function Workshop({projects}: Pick<Props,'projects'>) {
 }
 
 function CrewLog({crew,paused}: Pick<Props,'crew'> & {paused:boolean}) {
-  const [index,select] = useState(0);
+  const [{index,previous},select] = useState({index:0,previous:-1});
   const [hovered,setHovered] = useState(false);
   const screen = useRef<HTMLElement>(null);
   useEffect(()=>{
@@ -49,23 +49,26 @@ function CrewLog({crew,paused}: Pick<Props,'crew'> & {paused:boolean}) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const timer = window.setInterval(()=>{
       if(document.hidden || reduced.matches || screen.current?.querySelector(':focus-visible')) return;
-      select(current=>(current+1)%crew.length);
+      select(({index})=>({previous:index,index:(index+1)%crew.length}));
     },5000);
     return ()=>window.clearInterval(timer);
   },[crew.length,paused,hovered]);
-  const member = crew[index];
+  const backwards=(index-previous+crew.length)%crew.length>crew.length/2;
   return <section ref={screen} className={styles.crew} aria-label="Crew log"
     onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}>
     <h2>Crew log <small>{two(index+1)} / {two(crew.length)}</small></h2>
-    <div className={styles.record}>
-      <Image unoptimized className="pixel" src={`/crossroads/profiles/${member.name.toLowerCase()}.png`} width={33} height={40} alt="" />
-      <div><strong>{member.name}　/　{member.role}</strong>
-        <b style={{color:member.accent}}>Homeworld · {member.planet}</b>
-        <p>{member.story}</p>
-      </div>
-      <i style={{background:member.accent,boxShadow:`inset -.85cqw -.25cqw ${member.shade}`}} />
+    <div className={styles.slides} data-backwards={backwards} data-moving={previous!==-1}>
+      {crew.map((member,i)=>i!==previous && i!==index ? null :
+        <div key={member.name} className={styles.record} aria-hidden={i!==index}>
+          <Image unoptimized className="pixel" src={`/crossroads/profiles/${member.name.toLowerCase()}.png`} width={33} height={40} alt="" />
+          <div><strong>{member.name}　/　{member.role}</strong>
+            <b style={{color:member.accent}}>Homeworld · {member.planet}</b>
+            <p>{member.story}</p>
+          </div>
+          <Image unoptimized className={`${styles.homeworld} pixel`} src={`/crossroads/homeworlds/${member.planet.toLowerCase()}.png`} width={32} height={32} alt="" />
+        </div>)}
     </div>
-    <div className={styles.dots}>{crew.map((c,i)=><button key={c.name} aria-pressed={i===index} aria-label={`Show ${c.name}`} onClick={()=>select(i)} />)}</div>
+    <div className={styles.dots}>{crew.map((c,i)=><button key={c.name} aria-pressed={i===index} aria-label={`Show ${c.name}`} onClick={()=>{if(i!==index) select({previous:paused?-1:index,index:i});}} />)}</div>
   </section>;
 }
 
@@ -78,7 +81,7 @@ function Social({social}: Pick<Props,'social'>) {
       if (!(link.icon in chart)) return null;
       const [x,y]=chart[link.icon as keyof typeof chart];
       return <a key={link.icon} style={{left:`${100*x/138}%`,top:`${100*y/72}%`}} href={link.href} aria-label={link.label}>
-        <svg aria-hidden="true" className={styles.logo}><use href={`/crossroads/social.svg#${link.icon}`} /></svg>
+        <Image unoptimized className={styles.logo} src={`/crossroads/chart-${link.icon}.png`} width={37} height={31} alt="" />
       </a>;
     })}
   </section>;
