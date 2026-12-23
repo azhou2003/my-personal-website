@@ -1,0 +1,237 @@
+{
+  "open": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "close": [
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "frameMs": 75,
+  "doors": {
+    "airlock": {
+      "rect": [
+        8,
+        147,
+        21,
+        21
+      ],
+      "style": "pivot",
+      "rest": 0,
+      "threshold": [
+        18,
+        168
+      ]
+    },
+    "infirmary": {
+      "rect": [
+        121,
+        148,
+        27,
+        19
+      ],
+      "style": "split",
+      "rest": 0,
+      "threshold": [
+        134,
+        167
+      ]
+    },
+    "access": {
+      "rect": [
+        198,
+        149,
+        15,
+        18
+      ],
+      "style": "slide",
+      "rest": 0,
+      "threshold": [
+        205,
+        167
+      ]
+    },
+    "freight": {
+      "rect": [
+        347,
+        148,
+        29,
+        19
+      ],
+      "style": "shutter",
+      "rest": 0,
+      "threshold": [
+        361,
+        167
+      ]
+    },
+    "atrium": {
+      "rect": [
+        448,
+        147,
+        38,
+        20
+      ],
+      "style": "gate",
+      "rest": 0,
+      "threshold": [
+        467,
+        167
+      ]
+    },
+    "lift-top": {
+      "rect": [
+        243,
+        147,
+        26,
+        22
+      ],
+      "style": "lift",
+      "rest": 0,
+      "threshold": [
+        256,
+        169
+      ]
+    },
+    "lift-bottom": {
+      "rect": [
+        243,
+        325,
+        26,
+        22
+      ],
+      "style": "lift",
+      "rest": 0,
+      "threshold": [
+        256,
+        347
+      ]
+    },
+    "pip": {
+      "rect": [
+        5,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        13,
+        345
+      ]
+    },
+    "bloom": {
+      "rect": [
+        63,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        71,
+        345
+      ]
+    },
+    "orbit": {
+      "rect": [
+        121,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        129,
+        345
+      ]
+    },
+    "bolt": {
+      "rect": [
+        180,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        188,
+        345
+      ]
+    },
+    "mochi": {
+      "rect": [
+        289,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        297,
+        345
+      ]
+    },
+    "fenn": {
+      "rect": [
+        347,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        355,
+        345
+      ]
+    },
+    "nova": {
+      "rect": [
+        405,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        413,
+        345
+      ]
+    },
+    "inky": {
+      "rect": [
+        464,
+        326,
+        17,
+        19
+      ],
+      "style": "cabin",
+      "rest": 0,
+      "threshold": [
+        472,
+        345
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@
 /out/
 /build/
 /coverage/
+/prototypes/
 next-env.d.ts
 *.tsbuildinfo
 .env*
@@ -10,6 +11,7 @@ next-env.d.ts
 *.pem
 .DS_Store
 AGENTS.md
+!/AGENTS.md
 Optimizations.md
 npm-debug.log*
 yarn-debug.log*

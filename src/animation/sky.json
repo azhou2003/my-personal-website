@@ -1,0 +1,48 @@
+{
+  "size": [
+    640,
+    360
+  ],
+  "fill": "#050e25",
+  "layers": [
+    {
+      "image": "nebula.png",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "image": "galaxy.png",
+      "position": [
+        0,
+        19
+      ]
+    },
+    {
+      "image": "pillars.png",
+      "position": [
+        3,
+        176
+      ]
+    },
+    {
+      "image": "stardust.png",
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "planets": {
+    "sapphire": { "x": 423, "y": 32, "period": 102 },
+    "ember": { "x": 508, "y": 148, "period": 115 },
+    "lagoon": { "x": 463, "y": 318, "period": 95 },
+    "pearl": { "period": 68 }
+  },
+  "grade": {
+    "saturation": 0.875,
+    "overlay": "#172744",
+    "opacity": 0.095
+  }
+}

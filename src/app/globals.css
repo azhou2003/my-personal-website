@@ -1,0 +1,25 @@
+@import 'tailwindcss' source('../');
+@import 'katex/dist/katex.min.css';
+@import 'highlight.js/styles/github-dark.css';
+
+:root {
+  color-scheme: dark;
+  --space: #050e25;
+  --navy: #142d51;
+  --ice: #c2dae6;
+  --text: #f3ffff;
+  --cyan: #94eee9;
+  --gold: #ffe19e;
+  --orange: #ffae54;
+  --mint: #a7ffad;
+  --console: Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+body { margin: 0; background: var(--space); color: var(--text); font-family: var(--console); }
+button, a { cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+button:disabled { cursor: default; }
+canvas, .pixel { image-rendering: pixelated; pointer-events: none; }
+body:has(dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
