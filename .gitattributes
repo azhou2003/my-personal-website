@@ -1,0 +1,4 @@
+/src/** text=auto eol=lf
+/tests/** text=auto eol=lf
+/tsconfig.json text eol=lf
+/public/**/*.png binary
