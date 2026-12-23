@@ -1,12 +1,10 @@
 ---
 title: "The Search for Humanity"
 date: "2026-04-13"
-tags: ["Musings", "Individuality"]
 summary: "It ends here."
-image: "/journal.jpeg"
 ---
 
-*Humans strive for perfection.* There is a certain pride in achieving the pinnacle in anything. It gives us meaning in a world that can often feel devoid of it. 
+*Humans strive for perfection.* There is a certain pride in achieving the pinnacle in anything. It gives us meaning in a world that can often feel devoid of it.
 
 However, if I were to describe something as feeling "human", it wouldn't be... that. When I think of things that feel "human", I think of:
 
@@ -14,7 +12,7 @@ However, if I were to describe something as feeling "human", it wouldn't be... t
 - that song that everyone hates, but you secretly like.
 - a mother who loves her child, despite all their shortcomings.
 
-Perfect may be the goal, but all the charm is found in imperfection. 
+Perfect may be the goal, but all the charm is found in imperfection.
 
 So, when I scroll past LinkedIn&trade; post after LinkedIn&trade; post, all perfectly written, where if I were to cover the author, I couldn't for the life of me tell who wrote it... part of me is disappointed.
 

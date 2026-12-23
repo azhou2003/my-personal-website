@@ -1,44 +1,21 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import "./globals.css";
-import { GlobalStars } from "@/components/layout";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import type { Metadata } from 'next';
+import { Station } from '@/features/home/components/Station';
+import { posts } from '@/lib/markdown';
+import { projects } from '@/lib/portfolio';
+import { stationContent } from '@/lib/board';
+import { site } from '@/lib/content';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: {
-    template: "%s | Anjie Zhou",
-    default: "Home | Anjie Zhou",
-  },
-  description: "Software developer passionate about pushing to main. Blog & Portfolio",
+  metadataBase: new URL(site),
+  title: { default: 'Anjie Zhou · Crossroads', template: '%s · Anjie Zhou' },
+  description: 'Writing and projects by Anjie Zhou, a software engineer in Austin.',
+  icons: { icon: '/crossroads/profiles/pip.png' },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en" className="dark">
-      <head>
-        {/* Remove all favicon links. You will add your own favicon code here. */}
-      </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased relative isolate`}
-      >
-        <GlobalStars />
-        <div className="relative z-10">{children}</div>
-        <Analytics />
-      </body>
-    </html>
-  );
+export default function Layout({children}: {children: React.ReactNode}) {
+  return <html lang="en" className="dark"><body>
+    <Station posts={posts().slice(0,2)} projects={projects()} {...stationContent()} />
+    {children}
+  </body></html>;
 }

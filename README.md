@@ -1,184 +1,39 @@
-# My Personal Website
+# Crossroads
 
-Personal website built with Next.js App Router, featuring:
-- a markdown-powered blog
-- a portfolio section loaded from JSON
-- a slide-driven About section loaded from JSON
-- rotating footer quotes loaded from JSON
-- a dark-only visual theme
+Anjie Zhou’s desktop portfolio and blog. The Next.js App Router serves the station at `/`, the corkboard at `/about`, and the log catalog and reader at `/blog` and `/blog/[slug]`.
 
-## Tech Stack
+Use Node 22.13+ within the 22.x line and npm from the repository root. With a compatible Node version manager, select the version in `.nvmrc` before installing.
 
-- Next.js 15.5.15
-- React 19
-- TypeScript
-- Tailwind CSS v4 (`@tailwindcss/postcss`)
-- Framer Motion
-- Gray Matter + Remark (markdown parsing/rendering)
-
-## Styling
-
-The site uses a single dark theme. `src/app/layout.tsx` statically applies the
-`dark` class to the root `<html>` element, and `src/app/globals.css` sets
-`color-scheme: dark` for native browser controls. There is no theme provider,
-theme preference persistence, system-theme detection, or user-facing theme
-switcher.
-
-Use the semantic CSS variables in `src/app/globals.css` and the established
-Tailwind palette for new colors. Do not add light-mode variants or theme
-switching behavior.
-
-## Local Development
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Run the dev server:
-
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open http://localhost:3000. For the application structure, content rules, animation coordinates and manual checks, see [AGENTS.md](AGENTS.md).
 
-Other scripts:
+## Verify and deploy
 
-```bash
-npm run build
-npm run start
+```sh
 npm run lint
+npm test
+npm run build
+npm start
 ```
 
-Note: this project currently has no `test` or dedicated `typecheck` script.
+The production build checks TypeScript and generates static pages. Test the catalog, an individual post and `/about` by direct URL as well as from the station. Check that `/blog/markdown-qa-showcase` returns 404 in production.
+
+On Vercel, use the repository root, Next.js preset, Node 22.x and the default output directory. No environment variables or external database are required. Review the Vercel preview before merging into the production branch. The development and production servers both default to port 3000; stop one before starting the other or pass `-- --port 3001`.
 
 ## Content
 
-### Blog posts
+* `src/content/posts/*.md` uses filename slugs and YAML front matter (`title`, quoted `date` in YYYY-MM-DD format, `summary`, optional `updated` and `draft`). Drafts and the Markdown QA fixture do not ship in production.
+* Start a blockquote with `> [!QUOTE]` for a centered quotation. `[!NOTE]`, `[!TIP]`, `[!WARN]` and `[!WARNING]` create highlighted callouts.
+* `src/content/projects/*.json` uses title, description, date and an optional HTTP(S) link. **Open Project** goes directly to this link. Content is sorted newest first.
+* In `src/content/board/`, `station.json` controls the small introduction on the station. The expanded board uses `photo.json` (public path, alt text and caption), `letter.json` (introduction), `note.json` (sticky note), `ticket.json` (ticket) and `label.json` (location strip). Letter, note and ticket each accept a title, paragraphs and optional links.
+* `src/content/social.json` controls the five social destinations independently. `crew.json` and `quotes.json` drive the resident profiles and the receiver. The first quote is random; **SCAN** cycles through the list.
 
-Location: `src/content/posts/*.md`
+## Artwork and motion
 
-Required frontmatter:
+`public/crossroads/` contains production assets. `src/animation/` owns timing, a 640 × 360 sky and a 512 × 563 character layer. The same sky is visible through transparent areas in the station PNG. All public room transfers pass through the rightmost door, `atrium`. One traveler at a time reserves the passage and lift. The controls use real links and buttons so that pausing motion does not disable the site.
 
-```yaml
----
-title: "Post Title"
-date: "YYYY-MM-DD"
-tags: ["Tag1", "Tag2"]
-summary: "Brief summary"
-image: "/path/to/image.png"
----
-```
-
-Optional frontmatter:
-
-```yaml
-updated: "YYYY-MM-DD"
-```
-
-Use `updated` only when a post has a meaningful content revision after publish.
-Example:
-
-```yaml
----
-title: "Post Title"
-date: "2026-04-13"
-updated: "2026-04-15"
-tags: ["Tag1", "Tag2"]
-summary: "Brief summary"
-image: "/path/to/image.png"
----
-```
-
-`slug` is derived from the markdown filename.
-
-### Portfolio projects
-
-Location: `src/content/projects/*.json`
-
-Shape:
-
-```json
-{
-  "title": "Project title",
-  "description": "Brief description",
-  "date": "YYYY-MM-DD",
-  "tags": ["Next.js", "TypeScript"],
-  "images": ["/path/to/image.png"],
-  "link": "https://example.com"
-}
-```
-
-Notes:
-- `images` is required and should include at least one image path.
-- `link` is optional.
-
-### Footer quotes
-
-Location: `src/content/quotes/footerQuotes.json`
-
-Shape:
-
-```json
-[
-  {
-    "text": "Build with care, then improve with feedback.",
-    "author": "Site default"
-  }
-]
-```
-
-Notes:
-- File should be a JSON array.
-- `text` is required.
-- `author` is optional.
-
-### About slides
-
-Location: `src/content/slides/*.json`
-
-Shape:
-
-```json
-{
-  "id": "home",
-  "eyebrow": "About Me",
-  "title": "Hey, I'm Anjie.",
-  "pillText": "Meet Anjie",
-  "imageSrc": "/cartoon-houston.png",
-  "imageAlt": "Picture description",
-  "imagePosition": "center",
-  "paragraphs": ["Paragraph one", "Paragraph two"],
-  "links": [
-    {
-      "label": "GitHub",
-      "href": "https://github.com/example",
-      "icon": "github",
-      "external": true
-    }
-  ]
-}
-```
-
-Notes:
-- Required fields: `id`, `eyebrow`, `title`, `imageAlt`, `paragraphs`.
-- Optional fields: `pillText`, `imageSrc`, `imagePosition`, `links`.
-- Allowed `links[].icon` values: `email`, `github`, `linkedin`, `external`, `goodreads`, `blog`, `steam`.
-- Slides are loaded in filename sort order (`01-*.json`, `02-*.json`, etc.).
-
-## Project Structure
-
-- `src/app/` - Next.js App Router pages and layouts
-- `src/components/` - reusable UI components
-- `src/content/posts/` - blog markdown files
-- `src/content/projects/` - portfolio JSON files
-- `src/content/quotes/` - footer quote JSON data
-- `src/content/slides/` - About section slide JSON data
-- `src/hooks/` - custom React hooks
-- `src/lib/` - content loaders, metadata, utilities, shared types
-
-## Deployment
-
-Deployed on Vercel.
+The original site is preserved in [`archive/v1/`](archive/v1/). The optional design kit in `prototypes/` is local only. Neither directory is needed to build this application.

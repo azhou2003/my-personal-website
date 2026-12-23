@@ -1,9 +1,7 @@
 ---
 title: "Pandora's Box"
 date: "2026-05-04"
-tags: ["Opinion", "Tech"]
 summary: "Did you know? Pandora's Box was actually Pandora's Ja... Shut up."
-image: "/journal.jpeg"
 ---
 
 As a man in his 20's searching for the person he wants to be, I often reflect on the experiences that created who I am today. 

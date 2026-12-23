@@ -2,9 +2,7 @@
 title: "Markdown QA Showcase"
 date: "2003-01-12"
 updated: "2004-01-12"
-tags: ["Docs", "Misc."]
 summary: "A single post that exercises every documented markdown and blog rendering feature."
-image: ""
 ---
 
 ### Markdown Usage Guide

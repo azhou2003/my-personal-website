@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Pip",
+    "role": "Pilot",
+    "planet": "Velora",
+    "story": "Pip flew mail through the rings of Velora. Still knows every shortcut by heart.",
+    "accent": "#59dcb7",
+    "shade": "#167782"
+  },
+  {
+    "name": "Bloom",
+    "role": "Biologist",
+    "planet": "Mirabel",
+    "story": "A spore sample hitched a ride in her bag. It now shades half the dining hall.",
+    "accent": "#ff99bc",
+    "shade": "#ac5348"
+  },
+  {
+    "name": "Orbit",
+    "role": "Archivist",
+    "planet": "Lyrix",
+    "story": "Orbit rescued a library from a dying moon. One book is still a century overdue.",
+    "accent": "#bc99fa",
+    "shade": "#7755b6"
+  },
+  {
+    "name": "Bolt",
+    "role": "Mechanic",
+    "planet": "Ferrix",
+    "story": "Bolt built a shuttle out of scrap at age six. The workshop still runs on its engine.",
+    "accent": "#ff9363",
+    "shade": "#ac5348"
+  },
+  {
+    "name": "Mochi",
+    "role": "Medic",
+    "planet": "Cirra",
+    "story": "Mochi learned medicine on a floating clinic. Keeps a jar of cloud candy for patients.",
+    "accent": "#86e7ff",
+    "shade": "#22447a"
+  },
+  {
+    "name": "Fenn",
+    "role": "Botanist",
+    "planet": "Oru",
+    "story": "Fenn grew a garden in an old escape pod. Its vines keep setting off the airlock.",
+    "accent": "#bae38e",
+    "shade": "#167782"
+  },
+  {
+    "name": "Nova",
+    "role": "Navigator",
+    "planet": "Ione",
+    "story": "Nova mapped the night sky from a salt flat. Names new routes after favorite songs.",
+    "accent": "#ffe19e",
+    "shade": "#ff865b"
+  },
+  {
+    "name": "Inky",
+    "role": "Projectionist",
+    "planet": "Umbra",
+    "story": "Inky ran a cinema on the dark side of Umbra. Every Friday is a double feature.",
+    "accent": "#799cff",
+    "shade": "#534199"
+  }
+]

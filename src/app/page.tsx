@@ -1,10 +1,4 @@
-import HomeClient from "./HomeClient";
-import { homeMetadata } from "@/lib/metadata";
-import { getAllAboutSlides } from "@/lib/aboutSlides";
+export const metadata = { alternates: { canonical: '/' } };
 
-export const metadata = homeMetadata;
-
-export default async function Home() {
-  const aboutSlides = await getAllAboutSlides();
-  return <HomeClient aboutSlides={aboutSlides} />;
-}
+// The station lives in the persistent layout so navigation preserves its state.
+export default function Home() { return null; }

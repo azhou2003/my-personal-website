@@ -1,13 +1,15 @@
-import fs from "fs";
-import path from "path";
-import type { PortfolioProject } from "./types";
-import { PORTFOLIO_PROJECTS_DIR } from "./contentPaths";
+import { z } from 'zod';
+import { files, external, newest } from './content';
+import type { Project } from './types';
 
-export async function getAllProjects(): Promise<PortfolioProject[]> {
-  const files = fs.readdirSync(PORTFOLIO_PROJECTS_DIR).filter((f) => f.endsWith(".json"));
-  return files.map((file) => {
-    const filePath = path.join(PORTFOLIO_PROJECTS_DIR, file);
-    const raw = fs.readFileSync(filePath, "utf-8");
-    return JSON.parse(raw) as PortfolioProject;
-  });
+const schema = z.object({
+  title: z.string().trim().min(1), date: z.iso.date(), description: z.string().min(1),
+  link: external.optional(), tags: z.array(z.string()).default([]),
+  images: z.array(z.string()).default([]),
+});
+
+export function projects(): Project[] {
+  return files('projects', '.json').map(({slug, read}) => ({
+    slug, ...schema.parse(JSON.parse(read())),
+  })).sort(newest);
 }

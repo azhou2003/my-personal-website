@@ -1,25 +1,21 @@
 {
-  "name": "my-personal-website",
-  "version": "0.1.0",
+  "name": "crossroads",
   "private": true,
+  "engines": { "node": "22.x" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "test": "tsx --test tests/crossroads.test.ts"
   },
   "dependencies": {
-    "@heroicons/react": "^2.2.0",
-    "@tailwindcss/typography": "^0.5.16",
-    "@vercel/analytics": "^2.0.1",
-    "date-fns": "^4.1.0",
-    "framer-motion": "^12.15.0",
     "gray-matter": "^4.0.3",
-    "lucide-react": "^0.511.0",
-    "next": "15.5.15",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-icons": "^5.5.0",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.19.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "rehype-highlight": "^7.0.2",
     "rehype-katex": "^7.0.1",
     "rehype-sanitize": "^6.0.0",
@@ -27,21 +23,22 @@
     "remark": "^15.0.1",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1",
-    "remark-html": "^16.0.1",
     "remark-math": "^6.0.0",
     "remark-rehype": "^11.1.2",
-    "sharp": "^0.34.5"
+    "zod": "^4.1.0"
+  },
+  "overrides": {
+    "katex": "$katex"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.5",
-    "@tailwindcss/postcss": "^4.1.8",
-    "@types/node": "^20",
+    "@tailwindcss/postcss": "4.1.18",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "autoprefixer": "^10.4.21",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.15",
-    "tailwindcss": "^4.1.8",
-    "typescript": "^5"
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.1.18",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
   }
 }

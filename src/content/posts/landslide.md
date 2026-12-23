@@ -1,9 +1,7 @@
 ---
 title: "Even Children Get Older"
 date: "2026-06-01"
-tags: ["Musings", "Reflections"]
 summary: "I stumble outside on a cold winter morning."
-image: "/journal.jpeg"
 ---
 
 I stumble outside on a cold winter morning. A chilling gust instantly pierces my cheeks like needles pressed against a soft fabric. My tender eyelids struggle to peel open, robbed of a full night of rest, and the relentless wind discourages them even further. In search of comfort, I instinctively reach for the pockets of my jacket. They are a poor consolation in this harsh weather.

@@ -1,111 +1,69 @@
-import matter from "gray-matter";
-import { remark } from "remark";
-import breaks from "remark-breaks";
-import gfm from "remark-gfm";
-import math from "remark-math";
-import remarkRehype from "remark-rehype";
-import rehypeKatex from "rehype-katex";
-import rehypeHighlight from "rehype-highlight";
-import rehypeSanitize from "rehype-sanitize";
-import rehypeStringify from "rehype-stringify";
-import path from "path";
-import fs from "fs";
-import type { BlogFrontmatter, BlogMeta } from "./types";
-import { BLOG_POSTS_DIR } from "./contentPaths";
+import matter from 'gray-matter';
+import { remark } from 'remark';
+import breaks from 'remark-breaks';
+import gfm from 'remark-gfm';
+import math from 'remark-math';
+import toHtml from 'remark-rehype';
+import sanitize from 'rehype-sanitize';
+import katex from 'rehype-katex';
+import highlight from 'rehype-highlight';
+import stringify from 'rehype-stringify';
+import { z } from 'zod';
+import { files, newest } from './content';
+import type { Post } from './types';
+import type { Root, Element } from 'hast';
 
-const QA_SHOWCASE_SLUG = "markdown-qa-showcase";
+const schema = z.object({
+  title: z.string().trim().min(1), date: z.iso.date(), updated: z.iso.date().optional(),
+  summary: z.string(), draft: z.boolean().default(false),
+});
 
-function isQAShowcaseHiddenInCurrentEnv() {
-  return process.env.NODE_ENV === "production";
+function published() {
+  return files('posts', '.md').flatMap(({slug, read}) => {
+    if (slug === 'markdown-qa-showcase' && process.env.NODE_ENV === 'production') return [];
+    const { data, content } = matter(read());
+    const { draft, ...meta } = schema.parse(data);
+    if (draft) return [];
+    const words = content.replace(/```[\s\S]*?```|<[^>]*>/g, ' ').trim().split(/\s+/);
+    return [{ post: { ...meta, slug, minutes: Math.max(1, Math.ceil(words.length / 200)) }, content }];
+  }).sort((a,b) => newest(a.post,b.post));
 }
 
-function estimateReadingTimeMinutes(markdown: string) {
-  const plainText = markdown
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`[^`]*`/g, " ")
-    .replace(/\$\$[\s\S]*?\$\$/g, " ")
-    .replace(/\$[^$\n]+\$/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, " $1 ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[>#*_~-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+export const posts = (): Post[] => published().map(entry => entry.post);
 
-  const words = plainText ? plainText.split(" ").length : 0;
-
-  return Math.max(1, Math.ceil(words / 200));
-}
-
-async function renderMarkdown(content: string) {
-  const processedContent = await remark()
-    .use(gfm)
-    .use(breaks)
-    .use(math)
-    .use(remarkRehype, {
-      clobberPrefix: "",
-      footnoteBackContent: "Back",
-      footnoteBackLabel: "Back to reference",
-    })
-    .use(rehypeSanitize, { clobberPrefix: "" })
-    .use(rehypeKatex)
-    .use(rehypeHighlight)
-    .use(rehypeStringify)
-    .process(content);
-
-  return processedContent.toString();
-}
-
-export async function getBlogPostBySlug(slug: string) {
-  if (isQAShowcaseHiddenInCurrentEnv() && slug === QA_SHOWCASE_SLUG) {
-    return null;
+// Run after sanitization so only a recognized marker can set the callout style.
+function callouts() {
+  function visit(node: Root | Element) {
+    for (const child of node.children) {
+      if (child.type !== 'element') continue;
+      visit(child);
+      if (child.tagName !== 'blockquote') continue;
+      const paragraph = child.children.find((n): n is Element => n.type === 'element');
+      const first = paragraph?.children[0];
+      if (paragraph?.tagName !== 'p' || first?.type !== 'text') continue;
+      const marker = /^\s*\[!(QUOTE|NOTE|TIP|WARNING|WARN)\]\s*/i.exec(first.value);
+      if (!marker) continue;
+      const kind = marker[1].toLowerCase();
+      child.properties.dataCallout = kind === 'warn' ? 'warning' : kind;
+      first.value = first.value.slice(marker[0].length);
+      if (!first.value) {
+        paragraph.children.shift();
+        const next = paragraph.children[0];
+        if (next?.type === 'element' && next.tagName === 'br') paragraph.children.shift();
+        if (!paragraph.children.length) child.children.splice(child.children.indexOf(paragraph),1);
+      }
+    }
   }
-
-  const postPath = path.join(BLOG_POSTS_DIR, `${slug}.md`);
-  if (!fs.existsSync(postPath)) return null;
-
-  const file = fs.readFileSync(postPath, "utf8");
-  const { data: rawData, content } = matter(file);
-  const data = rawData as BlogFrontmatter;
-  const contentHtml = await renderMarkdown(content);
-  const readingTimeMinutes = estimateReadingTimeMinutes(content);
-  const metadata: BlogFrontmatter = {
-    title: data.title || slug,
-    date: data.date || "",
-    updated: data.updated || undefined,
-    tags: Array.isArray(data.tags) ? data.tags : [],
-    summary: data.summary || "",
-    image: data.image || undefined,
-  };
-
-  return {
-    metadata,
-    contentHtml,
-    readingTimeMinutes,
-  };
+  return visit;
 }
 
-export function getAllBlogPosts(): BlogMeta[] {
-  const files = fs.readdirSync(BLOG_POSTS_DIR);
-  const posts = files
-    .filter((file) => file.endsWith(".md"))
-    .filter((file) => !(isQAShowcaseHiddenInCurrentEnv() && file.replace(/\.md$/, "") === QA_SHOWCASE_SLUG))
-    .map((file) => {
-      const slug = file.replace(/\.md$/, "");
-      const fullPath = path.join(BLOG_POSTS_DIR, file);
-      const fileContents = fs.readFileSync(fullPath, "utf8");
-      const { data: rawData } = matter(fileContents);
-      const data = rawData as BlogFrontmatter;
-      return {
-        slug,
-        title: data.title || slug,
-        date: data.date || "",
-        updated: data.updated || undefined,
-        tags: Array.isArray(data.tags) ? data.tags : [],
-        summary: data.summary || "",
-        image: data.image || undefined,
-      };
-    });
+export async function renderMarkdown(content: string) {
+  return String(await remark().use(gfm).use(breaks).use(math).use(toHtml)
+    .use(sanitize).use(callouts).use(katex, {trust: false}).use(highlight).use(stringify).process(content));
+}
 
-  return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+export async function article(slug: string) {
+  const entry = published().find(entry => entry.post.slug === slug);
+  if (!entry) return null;
+  return { ...entry.post, html: await renderMarkdown(entry.content) };
 }

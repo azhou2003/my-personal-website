@@ -1,9 +1,8 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
-const nextConfig: NextConfig = {
-  images: {
-    qualities: [75, 95],
-  },
+const config: NextConfig = {
+  devIndicators: false,
+  images: { qualities: [75, 95] },
+  turbopack: { root: process.cwd() },
 };
-
-export default nextConfig;
+export default config;
