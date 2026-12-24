@@ -27,6 +27,22 @@ test('reading supports math and code without raw executable markup', async () =>
   assert.doesNotMatch(html,/script>|javascript:/);
 });
 
+test('Pandora footnote links and return arrows resolve to the corresponding targets',async()=>{
+  const post=await article('pandora');
+  assert.ok(post);
+  const {html}=post;
+  const references=[...html.matchAll(/<a href="#([^"]+)" id="([^"]+)" data-footnote-ref aria-describedby="([^"]+)"/g)];
+  assert.ok(references.length>0);
+  const label=html.match(/<h2[^>]+id="([^"]+)"[^>]*>Footnotes<\/h2>/)?.[1];
+  assert.ok(label);
+  for(const [,noteId,referenceId,labelId] of references){
+    assert.equal(labelId,label);
+    const note=[...html.matchAll(/<li id="([^"]+)">([\s\S]*?)<\/li>/g)].find(([,id])=>id===noteId);
+    assert.ok(note,`Missing footnote target #${noteId}`);
+    assert.ok(note[2].includes(`href="#${referenceId}" data-footnote-backref`),`Missing return link to #${referenceId}`);
+  }
+});
+
 test('archived callouts keep formatted quotes, line breaks and attributions without changing ordinary quotes',async()=>{
   const html=await renderMarkdown('> [!QUOTE] *First*  \n> *Second*\n>\n> — Author\n\n> [!WARN]\n> Check this\n\n> Plain quote');
   assert.match(html,/<blockquote data-callout="quote">\s*<p><em>First<\/em><br>\s*<em>Second<\/em><\/p>\s*<p>— Author<\/p>/);

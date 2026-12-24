@@ -4,7 +4,7 @@ import breaks from 'remark-breaks';
 import gfm from 'remark-gfm';
 import math from 'remark-math';
 import toHtml from 'remark-rehype';
-import sanitize from 'rehype-sanitize';
+import sanitize, { defaultSchema } from 'rehype-sanitize';
 import katex from 'rehype-katex';
 import highlight from 'rehype-highlight';
 import stringify from 'rehype-stringify';
@@ -30,6 +30,23 @@ function published() {
 }
 
 export const posts = (): Post[] => published().map(entry => entry.post);
+
+// Sanitization prefixes footnote IDs but leaves hrefs alone. Match the links
+// to those protected IDs without disabling the sanitizer's clobber protection.
+function footnoteLinks() {
+  function visit(node: Root | Element) {
+    for (const child of node.children) {
+      if (child.type !== 'element') continue;
+      const {href,dataFootnoteRef,dataFootnoteBackref}=child.properties;
+      if (child.tagName==='a' && (dataFootnoteRef!==undefined || dataFootnoteBackref!==undefined)
+        && typeof href==='string' && href.startsWith('#')) {
+        child.properties.href=`#${defaultSchema.clobberPrefix}${href.slice(1)}`;
+      }
+      visit(child);
+    }
+  }
+  return visit;
+}
 
 // Run after sanitization so only a recognized marker can set the callout style.
 function callouts() {
@@ -58,8 +75,8 @@ function callouts() {
 }
 
 export async function renderMarkdown(content: string) {
-  return String(await remark().use(gfm).use(breaks).use(math).use(toHtml)
-    .use(sanitize).use(callouts).use(katex, {trust: false}).use(highlight).use(stringify).process(content));
+  return String(await remark().use(gfm).use(breaks).use(math).use(toHtml, {clobberPrefix:''})
+    .use(sanitize).use(footnoteLinks).use(callouts).use(katex, {trust: false}).use(highlight).use(stringify).process(content));
 }
 
 export async function article(slug: string) {
