@@ -1,46 +1,57 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from './Panel.module.css';
 
-// Set only when Next handles an internal navigation, never for a new tab or reload.
-const origins = new Map<string, { path: string; trigger: HTMLElement | null }>();
+// Remember the station control that opened the panel, even across several logs.
+let stationTrigger: HTMLAnchorElement | null = null;
 
-export function PanelLink({href, children, ...props}: Omit<React.ComponentProps<typeof Link>, 'href'> & { href: string }) {
+export function PanelLink({href, onNavigate, ...props}: Omit<ComponentProps<typeof Link>, 'href'|'ref'> & { href: string }) {
   const path = usePathname();
-  return <Link {...props} href={href} scroll={false} onNavigate={()=>{
-    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    origins.set(href, { path, trigger });
-  }}>{children}</Link>;
+  const link = useRef<HTMLAnchorElement>(null);
+  return <Link {...props} href={href} scroll={false} ref={link} onNavigate={event=>{
+    onNavigate?.(event);
+    if (path === '/') stationTrigger=link.current;
+  }} />;
 }
 
 type Props = { children: ReactNode; tone: 'library'|'about'; label: string; footer?: ReactNode };
 
 export function Panel({children, tone, label, footer}: Props) {
   const node=useRef<HTMLDialogElement>(null);
+  const closeButton=useRef<HTMLButtonElement>(null);
+  const content=useRef<HTMLDivElement>(null);
   const router=useRouter();
   const path=usePathname();
   function close() {
-    if (origins.has(path)) router.back();
-    else router.replace('/');
+    if (tone==='about' && stationTrigger?.pathname===path) router.back();
+    else router.replace('/',{scroll:false});
   }
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const dialog=node.current!;
     dialog.showModal();
     return ()=>{
       dialog.close();
-      const origin=origins.get(path);
-      if (origin?.path===window.location.pathname) origin.trigger?.focus({preventScroll:true});
+      requestAnimationFrame(()=>{
+        if (window.location.pathname!=='/' || document.querySelector('dialog[open]')) return;
+        stationTrigger?.focus({preventScroll:true});
+        stationTrigger=null;
+      });
     };
+  },[]);
+  useLayoutEffect(()=>{
+    // Next may reuse the same dialog and scroller when moving between logs.
+    if (content.current) content.current.scrollTop=0;
+    closeButton.current?.focus({preventScroll:true});
   },[path]);
   return <dialog ref={node} className={`${styles.panel} ${styles[tone]}`} aria-label={label}
     onCancel={e=>{e.preventDefault();close();}}
     onClick={e=>{if(e.target===e.currentTarget) close();}}>
     <div className={styles.surface}>
-      <header><span>{label}</span><button onClick={close} aria-label="Close">[ ESC ]　 CLOSE　×</button></header>
-      <div className={styles.content}>{children}</div>
+      <header><span>{label}</span><button ref={closeButton} type="button" onClick={close} aria-label="Close">[ ESC ]　 CLOSE　×</button></header>
+      <div ref={content} className={styles.content}>{children}</div>
       {footer && <footer>{footer}</footer>}
     </div>
   </dialog>;
